@@ -3,131 +3,125 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema CAI - Gestión Académica Pro</title>
+    <title>Sistema CAI - Académica Cloud</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
     <style>
-        :root { --primary: #1a5276; --bg: #f2f4f4; --success: #219150; --pdf: #e74c3c; --accent: #d4ac0d; }
+        :root { --primary: #1a5276; --bg: #f2f4f4; --success: #219150; --pdf: #e74c3c; }
         body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; }
-        
-        /* Login */
-        #login-screen { 
-            height: 100vh; display: flex; align-items: center; justify-content: center; 
-            background: linear-gradient(135deg, #1a5276 0%, #2980b9 100%);
-        }
-        .login-card { background: white; padding: 30px; border-radius: 12px; width: 320px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); text-align: center; }
-        
-        /* App Layout */
+        #login-screen { height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1a5276 0%, #2980b9 100%); }
+        .login-card { background: white; padding: 30px; border-radius: 12px; width: 320px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
         .container { max-width: 950px; margin: 20px auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
         .tabs { display: flex; max-width: 950px; margin: 20px auto 0; gap: 4px; overflow-x: auto; padding: 0 10px; }
-        .tab-button { padding: 12px 20px; border: none; background: #ccd1d1; cursor: pointer; font-weight: bold; border-radius: 8px 8px 0 0; white-space: nowrap; }
+        .tab-button { padding: 12px 20px; border: none; background: #ccd1d1; cursor: pointer; font-weight: bold; border-radius: 8px 8px 0 0; }
         .tab-button.active { background: white; color: var(--primary); border-bottom: 3px solid var(--primary); }
-        .tab-button.locked { opacity: 0.5; cursor: not-allowed; background: #e5e8e8; }
+        .tab-button.locked { opacity: 0.5; cursor: not-allowed; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
-
-        /* Form & UI */
         .card { border: 1px solid #e5e8e8; padding: 15px; border-radius: 8px; margin-bottom: 10px; }
-        .grid-reg { display: grid; grid-template-columns: 1fr 2fr 1fr auto; gap: 10px; margin-bottom: 10px; }
-        .grid-notas { display: grid; grid-template-columns: 1fr 2fr 1fr 1fr 1fr 1fr; gap: 10px; align-items: center; }
-        
-        input, select { padding: 10px; border: 1px solid #bdc3c7; border-radius: 4px; width: 100%; box-sizing: border-box; }
-        .search-bar { background: #ebf5fb; border: 2px solid var(--primary); font-size: 16px; margin-bottom: 15px; }
-        
-        /* Forzar mayúsculas visuales en input de código */
-        .uppercase-input { text-transform: uppercase; font-weight: bold; color: var(--primary); }
-
-        button { padding: 12px; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; background: var(--primary); }
-        .btn-excel { background: var(--success); margin-bottom: 10px; width: auto; }
-        .btn-delete { background: #a93226; padding: 5px 10px; font-size: 11px; }
-        .btn-logout { background: #e74c3c; float: right; padding: 5px 15px; font-size: 12px; }
-        
-        .bg-ok { background: var(--success); }
-        .bg-fail { background: var(--pdf); }
+        .grid-notas { display: grid; grid-template-columns: 1fr 2fr 1.5fr 1fr 1fr 1fr; gap: 10px; align-items: center; }
+        input { padding: 8px; border: 1px solid #bdc3c7; border-radius: 4px; width: 100%; }
+        button { cursor: pointer; font-weight: bold; border: none; border-radius: 4px; }
+        .btn-logout { background: #e74c3c; color: white; padding: 5px 15px; float: right; }
+        .label-grado { font-weight: bold; color: #566573; font-size: 11px; text-transform: uppercase; }
+        .bg-ok { background: var(--success); color: white; padding: 2px 8px; border-radius: 4px; }
+        .bg-fail { background: var(--pdf); color: white; padding: 2px 8px; border-radius: 4px; }
     </style>
 </head>
 <body>
 
     <div id="login-screen">
         <div class="login-card">
-            <h2 style="color:var(--primary)">SISTEMA CAI</h2>
-            <p style="font-size:12px; color:#666;">Admin: Registro / Admin</p>
-            <input type="text" id="user-input" placeholder="Usuario">
-            <input type="password" id="pass-input" placeholder="Contraseña">
-            <select id="materia-select">
-                <option value="Admin">Administrador (Registro)</option>
-                <option value="Lenguaje">Prof. Lenguaje</option>
-                <option value="Matematica">Prof. Matemática</option>
-                <option value="Ciencias">Prof. Ciencias</option>
-                <option value="Sociales">Prof. Sociales</option>
-            </select>
-            <button onclick="intentarLogin()" style="width:100%">ENTRAR</button>
-            <p id="error-msg" style="color:red; font-size:12px; display:none;">Credenciales incorrectas</p>
+            <h2 style="color:var(--primary)">ACADÉMICA BCB</h2>
+            <input type="text" id="user-input" placeholder="Usuario"><br><br>
+            <input type="password" id="pass-input" placeholder="Contraseña"><br><br>
+            <select id="materia-select" style="width:100%; padding:10px;">
+                <option value="Admin">Administrador</option>
+                <option value="Lenguaje">Materia: Lenguaje</option>
+                <option value="Matematica">Materia: Matemática</option>
+                <option value="Ciencias">Materia: Ciencias</option>
+                <option value="Sociales">Materia: Sociales</option>
+            </select><br><br>
+            <button onclick="intentarLogin()" style="width:100%; padding:12px; background:var(--primary); color:white;">ENTRAR</button>
+            <p id="error-msg" style="color:red; display:none; font-size:12px;">Credenciales incorrectas</p>
         </div>
     </div>
 
     <div id="main-app" style="display:none;">
         <div style="max-width:950px; margin: 10px auto; padding: 0 20px;">
             <button onclick="location.reload()" class="btn-logout">SALIR</button>
-            <p>Panel: <b id="display-user"></b></p>
+            <p>Usuario: <b id="display-user"></b> | <span style="color:green">● Sincronizado</span></p>
         </div>
 
         <div class="tabs" id="tab-bar"></div>
 
         <div id="content-area">
             <div id="tab-registro" class="container tab-content">
-                <h3>Registro y Resultados Finales</h3>
-                
-                <div class="card" id="admin-form" style="display:none; background: #f9f9f9;">
-                    <h4>Matricular Nuevo Estudiante</h4>
-                    <div class="grid-reg">
-                        <input type="text" id="reg-code" class="uppercase-input" placeholder="CÓDIGO" oninput="this.value = this.value.toUpperCase()">
+                <h3>Registro Académico Central</h3>
+                <div id="admin-form" class="card" style="display:none; background:#f0f4f7;">
+                    <div style="display:grid; grid-template-columns: 1fr 2fr 1fr auto; gap:10px;">
+                        <input type="text" id="reg-code" placeholder="CÓDIGO" oninput="this.value = this.value.toUpperCase()">
                         <input type="text" id="reg-name" placeholder="Nombre Completo">
-                        <input type="text" id="reg-grade" placeholder="Grado">
-                        <button onclick="registrarAlumno()">AÑADIR</button>
+                        <input type="text" id="reg-grade" placeholder="Grado (Ej: 9-B)">
+                        <button onclick="registrarAlumno()" style="background:var(--primary); color:white;">+ AÑADIR</button>
                     </div>
                 </div>
-
-                <div style="display:flex; justify-content: space-between; align-items: center;">
-                    <input type="text" id="search-main" class="search-bar" placeholder="🔍 Buscar por nombre o código..." onkeyup="renderData()" style="flex-grow:1; margin-right:10px;">
-                    <button onclick="exportarExcel()" class="btn-excel">📊 EXPORTAR EXCEL</button>
-                </div>
-
+                <button onclick="exportarExcel()" style="background:var(--success); color:white; padding:10px; margin:10px 0;">📊 EXPORTAR REPORTE EXCEL</button>
+                <input type="text" id="search-main" placeholder="🔍 Buscar por código o nombre..." onkeyup="renderData()" style="padding:10px; border:2px solid var(--primary);">
                 <div id="lista-alumnos-final"></div>
             </div>
-            
             <div id="subject-container"></div>
         </div>
     </div>
 
 <script>
+    // CONFIGURACIÓN USANDO TUS CREDENCIALES
+    const firebaseConfig = {
+        apiKey: "AIzaSyBmw9CdeBr1Z11v0ye4af-WACBeCL5FDc4",
+        authDomain: "academica-bcb50.firebaseapp.com",
+        projectId: "academica-bcb50",
+        databaseURL: "https://academica-bcb50-default-rtdb.firebaseio.com/", // Ajustada según tu ID
+        storageBucket: "academica-bcb50.firebasestorage.app"
+    };
+    
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
     let sessionRole = "";
     const materias = ["Lenguaje", "Matematica", "Ciencias", "Sociales"];
-    const MIN_APROBAR = 7.0;
+    const credenciales = {
+        "Admin": { user: "Registro", pass: "Admin" },
+        "Lenguaje": { user: "prof_lenguaje", pass: "cai2026" },
+        "Matematica": { user: "prof_mate", pass: "cai2026" },
+        "Ciencias": { user: "prof_ciencias", pass: "cai2026" },
+        "Sociales": { user: "prof_sociales", pass: "cai2026" }
+    };
 
-    const getDB = () => JSON.parse(localStorage.getItem('cai_pro_db')) || [];
-    const saveDB = (data) => localStorage.setItem('cai_pro_db', JSON.stringify(data));
+    let alumnosData = [];
+
+    // Carga de datos en tiempo real
+    database.ref('alumnos').on('value', (snapshot) => {
+        const data = snapshot.val();
+        alumnosData = data ? Object.keys(data).map(key => ({id: key, ...data[key]})) : [];
+        renderData();
+    });
 
     function intentarLogin() {
-        const user = document.getElementById('user-input').value;
-        const pass = document.getElementById('pass-input').value;
-        const role = document.getElementById('materia-select').value;
-
-        if (role === "Admin" && user === "Registro" && pass === "Admin") {
-            iniciarSesion("Control de Registro", "Admin");
-        } else if (role !== "Admin" && user !== "" && pass !== "") {
-            iniciarSesion("Docente de " + role, role);
+        const u = document.getElementById('user-input').value;
+        const p = document.getElementById('pass-input').value;
+        const r = document.getElementById('materia-select').value;
+        if (credenciales[r] && u === credenciales[r].user && p === credenciales[r].pass) {
+            sessionRole = r;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+            document.getElementById('display-user').innerText = (r === "Admin" ? "Administrador" : "Docente de " + r);
+            if(r === "Admin") document.getElementById('admin-form').style.display = 'block';
+            setupTabs();
         } else {
             document.getElementById('error-msg').style.display = 'block';
         }
-    }
-
-    function iniciarSesion(nombre, rol) {
-        sessionRole = rol;
-        document.getElementById('login-screen').style.display = 'none';
-        document.getElementById('main-app').style.display = 'block';
-        document.getElementById('display-user').innerText = nombre;
-        if(rol === "Admin") document.getElementById('admin-form').style.display = 'block';
-        setupTabs();
     }
 
     function setupTabs() {
@@ -145,15 +139,13 @@
 
             subCont.innerHTML += `
                 <div id="tab-${m}" class="container tab-content">
-                    <h3>Notas de ${m}</h3>
-                    <input type="text" id="search-${m}" class="search-bar" placeholder="🔍 Buscar por nombre o código..." onkeyup="renderData()">
-                    <div class="grid-notas" style="font-weight:bold; padding: 10px; background:#eee; border-radius:5px;">
-                        <span>Código</span><span>Nombre</span><span>Grado</span><span>Act(60%)</span><span>Exa(40%)</span><span>Prom</span>
+                    <h3>Calificaciones: ${m}</h3>
+                    <div class="grid-notas" style="font-weight:bold; background:#eee; padding:10px; border-radius:5px;">
+                        <span>CÓDIGO</span><span>ALUMNO</span><span>GRADO</span><span>ACT(60%)</span><span>EXA(40%)</span><span>PROM</span>
                     </div>
                     <div id="lista-${m}"></div>
                 </div>`;
         });
-        renderData();
     }
 
     function switchTab(id, btn) {
@@ -164,126 +156,87 @@
     }
 
     function registrarAlumno() {
-        const codeInput = document.getElementById('reg-code');
-        const nameInput = document.getElementById('reg-name');
-        const gradeInput = document.getElementById('reg-grade');
+        const code = document.getElementById('reg-code').value.trim();
+        const name = document.getElementById('reg-name').value.trim();
+        const grade = document.getElementById('reg-grade').value.trim();
+        if(!code || !name) return alert("Faltan datos");
         
-        const code = codeInput.value.trim().toUpperCase();
-        const name = nameInput.value.trim();
-        const grade = gradeInput.value.trim();
-
-        if(!code || !name || !grade) return alert("Complete todos los campos");
-
-        const db = getDB();
-        // Evitar códigos duplicados
-        if(db.find(a => a.code === code)) return alert("Este código ya existe");
-
-        db.push({ id: Date.now(), code, name, grade, notas: {} });
-        saveDB(db);
-        
-        codeInput.value = "";
-        nameInput.value = "";
-        gradeInput.value = "";
-        renderData();
+        database.ref('alumnos').push({
+            code: code,
+            name: name,
+            grade: grade,
+            notas: { Lenguaje: {act:0, exa:0}, Matematica: {act:0, exa:0}, Ciencias: {act:0, exa:0}, Sociales: {act:0, exa:0} }
+        });
+        document.getElementById('reg-code').value = "";
+        document.getElementById('reg-name').value = "";
+        document.getElementById('reg-grade').value = "";
     }
 
-    function borrarAlumno(id) {
-        if(confirm("¿Eliminar alumno permanentemente?")) {
-            saveDB(getDB().filter(a => a.id !== id));
-            renderData();
-        }
-    }
-
-    function actualizarNota(id, materia, campo, valor) {
-        const db = getDB();
-        const al = db.find(a => a.id === id);
-        if(!al.notas[materia]) al.notas[materia] = { act: 0, exa: 0 };
-        al.notas[materia][campo] = parseFloat(valor) || 0;
-        saveDB(db);
-        renderData();
+    function actualizarNotaCloud(alId, materia, campo, valor) {
+        database.ref(`alumnos/${alId}/notas/${materia}/${campo}`).set(parseFloat(valor) || 0);
     }
 
     function renderData() {
-        const db = getDB();
+        const search = document.getElementById('search-main').value.toLowerCase();
         
-        // --- Renderizado Pestaña RESULTADOS ---
-        const searchVal = document.getElementById('search-main').value.toLowerCase();
+        // Render Resultados (Admin / General)
         const resCont = document.getElementById('lista-alumnos-final');
-        resCont.innerHTML = "";
-
-        // Filtrado por NOMBRE o CÓDIGO (insensible a mayúsculas)
-        const filtrados = db.filter(a => 
-            a.name.toLowerCase().includes(searchVal) || 
-            a.code.toLowerCase().includes(searchVal)
-        );
-
-        filtrados.forEach(al => {
-            let total = 0;
-            materias.forEach(m => {
-                const n = al.notas[m] || { act:0, exa:0 };
-                total += (n.act * 0.6) + (n.exa * 0.4);
+        if(resCont) {
+            resCont.innerHTML = "";
+            alumnosData.filter(a => a.name.toLowerCase().includes(search) || a.code.toLowerCase().includes(search)).forEach(al => {
+                let total = 0;
+                materias.forEach(m => {
+                    const n = al.notas && al.notas[m] ? al.notas[m] : {act:0, exa:0};
+                    total += (n.act * 0.6) + (n.exa * 0.4);
+                });
+                const pFinal = (total / 4).toFixed(2);
+                resCont.innerHTML += `
+                    <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+                        <span><b style="color:var(--primary)">[${al.code}]</b> ${al.name} <span class="label-grado">GRADO: ${al.grade}</span></span>
+                        <b class="${pFinal >= 7 ? 'bg-ok' : 'bg-fail'}">${pFinal}</b>
+                    </div>`;
             });
-            const prom = (total / materias.length).toFixed(2);
-            resCont.innerHTML += `
-                <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-                    <span><b style="color:var(--primary)">[${al.code}]</b> ${al.name} <small style="color:#666">(${al.grade})</small></span>
-                    <span>
-                        Promedio: <b class="${prom >= MIN_APROBAR ? 'bg-ok' : 'bg-fail'}" style="padding:2px 10px; border-radius:4px; color:white;">${prom}</b>
-                        ${sessionRole === 'Admin' ? `<button class="btn-delete" onclick="borrarAlumno(${al.id})" style="margin-left:10px;">X</button>` : ''}
-                    </span>
-                </div>`;
-        });
+        }
 
-        // --- Renderizado Pestañas MATERIAS ---
+        // Render Materias (Profesores)
         materias.forEach(m => {
             const container = document.getElementById(`lista-${m}`);
             if(!container) return;
-            const sVal = document.getElementById(`search-${m}`).value.toLowerCase();
             container.innerHTML = "";
-
-            const filtradosSub = db.filter(a => 
-                a.name.toLowerCase().includes(sVal) || 
-                a.code.toLowerCase().includes(sVal)
-            );
-
-            filtradosSub.forEach(al => {
-                const n = al.notas[m] || { act: 0, exa: 0 };
-                const p = ((n.act * 0.6) + (n.exa * 0.4)).toFixed(2);
+            alumnosData.forEach(al => {
+                const n = al.notas && al.notas[m] ? al.notas[m] : {act:0, exa:0};
+                const prom = (n.act * 0.6 + n.exa * 0.4).toFixed(2);
                 container.innerHTML += `
                     <div class="grid-notas card">
-                        <span style="font-size:12px; font-weight:bold; color:var(--primary)">${al.code}</span>
-                        <span style="font-size:13px;"><b>${al.name}</b></span>
-                        <span style="font-size:12px;">${al.grade}</span>
-                        <input type="number" value="${n.act}" onchange="actualizarNota(${al.id}, '${m}', 'act', this.value)" step="0.1" max="10" min="0">
-                        <input type="number" value="${n.exa}" onchange="actualizarNota(${al.id}, '${m}', 'exa', this.value)" step="0.1" max="10" min="0">
-                        <span style="font-weight:bold; text-align:center; color:${p >= MIN_APROBAR ? 'green':'red'}">${p}</span>
+                        <span style="font-weight:bold; color:var(--primary);">${al.code}</span>
+                        <span>${al.name}</span>
+                        <span class="label-grado">GRADO: ${al.grade}</span>
+                        <input type="number" value="${n.act}" onchange="actualizarNotaCloud('${al.id}', '${m}', 'act', this.value)" step="0.1">
+                        <input type="number" value="${n.exa}" onchange="actualizarNotaCloud('${al.id}', '${m}', 'exa', this.value)" step="0.1">
+                        <span style="font-weight:bold; color:${prom >= 7 ? 'green':'red'}">${prom}</span>
                     </div>`;
             });
         });
     }
 
     function exportarExcel() {
-        const db = getDB();
-        if(db.length === 0) return alert("No hay datos para exportar");
-
-        const data = db.map(al => {
-            let row = { "CÓDIGO": al.code, "NOMBRE": al.name, "GRADO": al.grade };
-            let total = 0;
-            materias.forEach(m => {
-                const n = al.notas[m] || { act:0, exa:0 };
-                const p = (n.act * 0.6) + (n.exa * 0.4);
-                row[m.toUpperCase()] = p.toFixed(2);
-                total += p;
-            });
-            row["PROMEDIO FINAL"] = (total / materias.length).toFixed(2);
-            row["ESTADO"] = row["PROMEDIO FINAL"] >= MIN_APROBAR ? "APROBADO" : "REPROBADO";
-            return row;
-        });
-
+        const data = alumnosData.map(al => ({
+            CODIGO: al.code, NOMBRE: al.name, GRADO: al.grade,
+            LENGUAJE: (al.notas.Lenguaje.act * 0.6 + al.notas.Lenguaje.exa * 0.4).toFixed(2),
+            MATEMATICA: (al.notas.Matematica.act * 0.6 + al.notas.Matematica.exa * 0.4).toFixed(2),
+            CIENCIAS: (al.notas.Ciencias.act * 0.6 + al.notas.Ciencias.exa * 0.4).toFixed(2),
+            SOCIALES: (al.notas.Sociales.act * 0.6 + al.notas.Sociales.exa * 0.4).toFixed(2),
+            PROMEDIO: (
+                (al.notas.Lenguaje.act * 0.6 + al.notas.Lenguaje.exa * 0.4 +
+                al.notas.Matematica.act * 0.6 + al.notas.Matematica.exa * 0.4 +
+                al.notas.Ciencias.act * 0.6 + al.notas.Ciencias.exa * 0.4 +
+                al.notas.Sociales.act * 0.6 + al.notas.Sociales.exa * 0.4) / 4
+            ).toFixed(2)
+        }));
         const ws = XLSX.utils.json_to_sheet(data);
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Calificaciones_CAI");
-        XLSX.writeFile(wb, "Reporte_Notas_CAI_2026.xlsx");
+        XLSX.utils.book_append_sheet(wb, ws, "Notas_BCB");
+        XLSX.writeFile(wb, "Reporte_Academica_BCB.xlsx");
     }
 </script>
 </body>
